@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>tesla-mcp</Name>
+  <Repository>ghcr.io/uekala/tesla-mcp:latest</Repository>
+  <Registry>https://github.com/uekala/tesla-mcp/pkgs/container/tesla-mcp</Registry>
+  <Network>bridge</Network>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/uekala/tesla-mcp</Support>
+  <Project>https://github.com/uekala/tesla-mcp</Project>
+  <Overview>MCP-Server fuer den Lesezugriff auf den Tesla (Connector in Claude). Nur Abfragen, keine Befehle an das Auto. Zugangsdaten stehen in /mnt/user/appdata/tesla-mcp/.env (wird ueber --env-file geladen), der Tesla-Zugang in /mnt/user/appdata/tesla-mcp/daten/token.json. Oeffentlich nur ueber Tailscale Funnel (Port 8443 -&gt; 8766).</Overview>
+  <Category>Tools:</Category>
+  <WebUI/>
+  <ExtraParams>--restart=unless-stopped --env-file=/mnt/user/appdata/tesla-mcp/.env</ExtraParams>
+  <Config Name="Port" Target="8766" Default="8766" Mode="tcp" Description="Heimnetz; per Tailscale Funnel oeffentlich" Type="Port" Display="always" Required="true" Mask="false">8766</Config>
+  <Config Name="daten" Target="/daten" Default="/mnt/user/appdata/tesla-mcp/daten" Mode="rw" Description="Tesla-Zugang (token.json)" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/tesla-mcp/daten</Config>
+  <Config Name="AUFWECKEN_ERLAUBT" Target="AUFWECKEN_ERLAUBT" Default="0" Mode="" Description="1 = schlafendes Auto wecken duerfen (kostet Akku und Guthaben)" Type="Variable" Display="always" Required="false" Mask="false">0</Config>
+  <Config Name="STANDORT_ERLAUBT" Target="STANDORT_ERLAUBT" Default="1" Mode="" Description="0 = kein Standort, keine Ladestationen" Type="Variable" Display="always" Required="false" Mask="false">1</Config>
+  <Config Name="ABRUFE_PRO_TAG" Target="ABRUFE_PRO_TAG" Default="200" Mode="" Description="Obergrenze der Abrufe bei Tesla pro Tag" Type="Variable" Display="advanced" Required="false" Mask="false">200</Config>
+  <Config Name="TESLA_VIN" Target="TESLA_VIN" Default="" Mode="" Description="Nur bei mehreren Fahrzeugen im Konto" Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="TZ" Target="TZ" Default="Europe/Berlin" Mode="" Description="" Type="Variable" Display="advanced" Required="false" Mask="false">Europe/Berlin</Config>
+</Container>

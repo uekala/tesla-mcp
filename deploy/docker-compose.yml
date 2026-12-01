@@ -1,0 +1,18 @@
+# Tesla MCP – Lesezugriff auf das Auto für Claude.
+# Zugangsdaten stehen in .env neben dieser Datei (siehe env.beispiel), der Tesla-Zugang in ./daten/token.json.
+
+services:
+  mcp:
+    image: ghcr.io/uekala/tesla-mcp:latest
+    container_name: tesla-mcp
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      TZ: Europe/Berlin
+      # AUFWECKEN_ERLAUBT: 1     # schlafendes Auto wecken dürfen (kostet Akku und Guthaben)
+      # STANDORT_ERLAUBT: 0      # Standort und Ladestationen abschalten
+      # TESLA_VIN: LRW…          # nur bei mehreren Fahrzeugen im Konto
+    volumes:
+      - ./daten:/daten
+    ports:
+      - "8766:8766"
