@@ -70,9 +70,21 @@ http://localhost:8766/callback
    `http://localhost:8766/callback?...` weiter; die Seite lädt nicht, das ist richtig so. Die vollständige Adresse aus
    der Adresszeile kopieren und im Terminal einfügen. Der Zugang liegt danach in `daten/token.json`.
 
+   Den Befehl dabei laufen lassen: Jeder Start erzeugt eine eigene Adresse (`state=…`), und nur deren Rückleitung
+   passt. Eine Rückleitung aus einem früheren Durchlauf wird mit „state passt nicht“ abgelehnt.
+
 3. Starten: *Docker → Compose → Add New Stack*, Name `tesla-mcp`, Ordner `/mnt/user/appdata/tesla-mcp` (oder
-   `docker compose up -d` in diesem Ordner). Ohne Compose: `deploy/my-tesla-mcp.xml` nach
-   `/boot/config/plugins/dockerMan/templates-user/` legen und den Container über *Add Container* anlegen.
+   `docker compose up -d` in diesem Ordner). Ohne Compose-Plugin (`unknown shorthand flag: 'd'`) direkt:
+
+   ```bash
+   docker run -d --name tesla-mcp --restart unless-stopped \
+     --env-file /mnt/user/appdata/tesla-mcp/.env -e TZ=Europe/Berlin \
+     -v /mnt/user/appdata/tesla-mcp/daten:/daten -p 8766:8766 \
+     ghcr.io/uekala/tesla-mcp:latest
+   ```
+
+   Oder `deploy/my-tesla-mcp.xml` nach `/boot/config/plugins/dockerMan/templates-user/` legen und den Container über
+   *Add Container* anlegen.
 4. Prüfen: `curl http://localhost:8766/gesund` → `ok` und die Version
 
 ### Wenn der Server Befehlsrechte meldet
