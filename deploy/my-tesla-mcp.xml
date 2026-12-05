@@ -19,4 +19,5 @@
   <Config Name="ABRUFE_PRO_TAG" Target="ABRUFE_PRO_TAG" Default="200" Mode="" Description="Obergrenze der Abrufe bei Tesla pro Tag" Type="Variable" Display="advanced" Required="false" Mask="false">200</Config>
   <Config Name="TESLA_VIN" Target="TESLA_VIN" Default="" Mode="" Description="Nur bei mehreren Fahrzeugen im Konto" Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
   <Config Name="TZ" Target="TZ" Default="Europe/Berlin" Mode="" Description="" Type="Variable" Display="advanced" Required="false" Mask="false">Europe/Berlin</Config>
+  <Icon>https://raw.githubusercontent.com/uekala/tesla-mcp/main/deploy/icon.png</Icon>
 </Container>

@@ -16,3 +16,5 @@ services:
       - ./daten:/daten
     ports:
       - "8766:8766"
+    labels:
+      net.unraid.docker.icon: https://raw.githubusercontent.com/uekala/tesla-mcp/main/deploy/icon.png

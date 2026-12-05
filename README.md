@@ -80,6 +80,7 @@ http://localhost:8766/callback
    docker run -d --name tesla-mcp --restart unless-stopped \
      --env-file /mnt/user/appdata/tesla-mcp/.env -e TZ=Europe/Berlin \
      -v /mnt/user/appdata/tesla-mcp/daten:/daten -p 8766:8766 \
+     -l net.unraid.docker.icon=https://raw.githubusercontent.com/uekala/tesla-mcp/main/deploy/icon.png \
      ghcr.io/uekala/tesla-mcp:latest
    ```
 
