@@ -99,13 +99,18 @@ können sie auch im neuen Zugang stecken. Zwei Wege:
 
 ## Von außen erreichbar machen (Tailscale Funnel)
 
-Claude verbindet sich aus der Cloud, der Server braucht also eine öffentliche HTTPS-Adresse. Läuft auf Port 443 schon
-ein anderer Dienst (etwa [unraid-mcp](https://github.com/uekala/unraid-mcp)), den zweiten Funnel-Port nehmen:
+Claude verbindet sich aus der Cloud, der Server braucht also eine öffentliche HTTPS-Adresse auf Port 443 (andere
+Funnel-Ports wie 8443 erreicht Claude nicht). Läuft dort schon ein anderer Dienst (etwa
+[unraid-mcp](https://github.com/uekala/unraid-mcp)), den Server unter einem eigenen Pfad einhängen; Tailscale entfernt
+den Pfad beim Weiterleiten:
 
 ```bash
-tailscale funnel --bg --https=8443 8766
-tailscale funnel status      # zeigt https://<host>.<tailnet>.ts.net:8443
+tailscale funnel --bg --set-path /tesla http://127.0.0.1:8766
+tailscale funnel status      # zeigt https://<host>.<tailnet>.ts.net/tesla
+curl -s https://<host>.<tailnet>.ts.net/tesla/gesund   # ok und die Version
 ```
+
+Ohne anderen Dienst auf Port 443 genügt `tailscale funnel --bg 8766`; dann entfällt `/tesla` in der URL.
 
 ## Als Connector in Claude
 
@@ -113,7 +118,7 @@ tailscale funnel status      # zeigt https://<host>.<tailnet>.ts.net:8443
 
 | Feld | Wert |
 |---|---|
-| URL | `https://<host>.<tailnet>.ts.net:8443/mcp` |
+| URL | `https://<host>.<tailnet>.ts.net/tesla/mcp` |
 | Request header | `Authorization` = `Bearer <Token>` |
 
 ## Umgebungsvariablen
