@@ -174,3 +174,34 @@ def test_ohne_bearer_token_kein_zugriff():
     assert drin == []
     assert _anfrage(huelle, "/mcp", [(b"authorization", b"Bearer " + b"t" * 40)]) == 200
     assert drin == ["/mcp"]
+
+
+def test_weitere_zugaenge_und_protokoll(capsys):
+    env = {"MCP_TOKEN": "t" * 40, "MCP_NAME": "erster", "MCP_TOKEN_PC": "p" * 40, "MCP_TOKEN_KURZ": "k" * 31,
+           "MCP_TOKEN_DOPPELT": "t" * 40, "MCP_TOKEN_LEER": ""}
+    liste = server.zugaenge(env)
+    assert liste == [("erster", "t" * 40), ("pc", "p" * 40)]
+
+    async def app(scope, receive, send):
+        await receive()
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+
+    koerper = json.dumps({"method": "tools/call", "params": {"name": "tesla_status\nzugriff wer=x", "arguments": {"bereich": "geheim"}}})
+
+    def ruf(token):
+        gesendet = []
+
+        async def empfangen():
+            return {"type": "http.request", "body": koerper.encode(), "more_body": False}
+
+        async def senden(nachricht):
+            gesendet.append(nachricht["type"] == "http.response.start" and nachricht["status"])
+
+        asyncio.run(server.mit_token(app, liste)({"type": "http", "path": "/mcp", "headers": [(b"authorization", token)]},
+                                                 empfangen, senden))
+        return gesendet[0]
+
+    assert [ruf(b"Bearer " + t) for t in (b"t" * 40, b"p" * 40, b"k" * 31, "ü".encode(), b"")] == [200, 200, 401, 401, 401]
+    aus = capsys.readouterr().out
+    assert "zugriff wer=erster werkzeug=tesla_status_zugriff_wer_x\n" in aus and "zugriff wer=pc werkzeug=" in aus
+    assert aus.count("401 abgewiesen") == 3 and "geheim" not in aus and "p" * 40 not in aus and "k" * 31 not in aus

@@ -507,26 +507,89 @@ def anmelden():
 
 # ---------------------------------------------------------------- Start
 
-def mit_token(app):
-    """ASGI-Hülle: jede HTTP-Anfrage braucht 'Authorization: Bearer <MCP_TOKEN>' (außer /gesund)."""
+def zugaenge(env=None):
+    """Alle Zugänge als Liste (Name, Token). MCP_TOKEN ist der erste, MCP_TOKEN_<NAME> legt weitere mit denselben
+    Rechten an. Ein fehlerhafter weiterer Zugang gilt nicht und hält den Server nicht auf."""
+    env = os.environ if env is None else env
+    aus = [(re.sub(r"[^\w-]", "", env.get("MCP_NAME", ""))[:30] or "haupt", env.get("MCP_TOKEN", ""))]
+    for schluessel in sorted(env):
+        treffer = re.fullmatch(r"MCP_TOKEN_([A-Z0-9_]{1,30})", schluessel)
+        token = env[schluessel].strip() if treffer else ""
+        if not token:
+            continue
+        name = treffer[1].lower()
+        if len(token) < 32:
+            print(f"Zugang „{name}“ gilt nicht: Token kürzer als 32 Zeichen", flush=True)
+        elif any(token == t or name == n for n, t in aus):
+            print(f"Zugang „{name}“ gilt nicht: Token oder Name ist schon vergeben", flush=True)
+        else:
+            aus.append((name, token))
+    return aus
+
+
+def _werkzeuge(roh):
+    """Namen der aufgerufenen Werkzeuge für das Protokoll."""
+    try:
+        daten = json.loads(roh)
+    except (ValueError, RecursionError):
+        return ""
+    rufe = [n for n in (daten if isinstance(daten, list) else [daten]) if isinstance(n, dict) and n.get("method") == "tools/call"]
+    namen = [(n.get("params") or {}).get("name", "?") if isinstance(n.get("params"), dict) else "?" for n in rufe[:10]]
+    return " ".join("werkzeug=" + re.sub(r"[^\w.-]+", "_", str(n))[:40] for n in namen)
+
+
+def mit_token(app, liste=None):
+    """ASGI-Hülle: jede HTTP-Anfrage braucht 'Authorization: Bearer <Token>' eines Zugangs (außer /gesund).
+    Werkzeugaufrufe und abgewiesene Anfragen ergeben eine Zeile im Protokoll, ohne Fahrzeugdaten."""
+    liste = zugaenge() if liste is None else liste
+
+    def erkennen(auth):
+        # Bytes vergleichen: compare_digest lehnt Text mit Umlauten u. Ä. mit einem Fehler ab
+        if not auth.startswith(b"Bearer "):
+            return None
+        wer = None
+        for name, token in liste:      # immer alle vergleichen, damit die Dauer nichts verrät
+            if hmac.compare_digest(auth[7:].strip(), token.encode()):
+                wer = name
+        return wer
+
+    def protokoll(zeile):
+        print(f"{dt.datetime.now().isoformat(timespec='seconds')} zugriff {zeile}", flush=True)
+
     async def huelle(scope, receive, send):
         if scope["type"] != "http":
             return await app(scope, receive, send)
         if scope.get("path") == "/gesund":
             await send({"type": "http.response.start", "status": 200, "headers": [(b"content-type", b"text/plain")]})
             return await send({"type": "http.response.body", "body": f"ok {VERSION}".encode()})
-        kopf = dict(scope.get("headers") or []).get(b"authorization", b"").decode()
-        if not kopf.startswith("Bearer ") or not hmac.compare_digest(kopf[7:].strip(), TOKEN):
+        wer = erkennen(dict(scope.get("headers") or []).get(b"authorization", b""))
+        if wer is None:
+            protokoll("401 abgewiesen")
             await send({"type": "http.response.start", "status": 401,
                         "headers": [(b"content-type", b"application/json"), (b"www-authenticate", b"Bearer")]})
             return await send({"type": "http.response.body", "body": b'{"error":"unauthorized"}'})
-        return await app(scope, receive, send)
+        teile, groesse = [], 0
+
+        async def mitlesen():
+            nonlocal groesse
+            nachricht = await receive()
+            groesse += len(nachricht.get("body", b""))
+            if groesse <= 1024 * 1024:
+                teile.append(nachricht.get("body", b""))
+            return nachricht
+
+        try:
+            return await app(scope, mitlesen, send)
+        finally:
+            if was := _werkzeuge(b"".join(teile)):
+                protokoll(f"wer={wer} {was}")
     return huelle
 
 
 def main():
     if sys.argv[1:2] == ["anmelden"]:
         return anmelden()
+    liste = zugaenge()
     if len(TOKEN) < 32:
         raise SystemExit("MCP_TOKEN fehlt oder ist kürzer als 32 Zeichen (z. B. openssl rand -hex 32)")
     if not CLIENT_ID:
@@ -539,7 +602,8 @@ def main():
     )
     print(f"Tesla MCP {VERSION} auf Port {PORT}, Pfad /mcp, nur lesen"
           + (", Aufwecken erlaubt" if AUFWECKEN else ""), flush=True)
-    uvicorn.run(mit_token(app), host="0.0.0.0", port=PORT, log_level="warning", proxy_headers=True, forwarded_allow_ips="*")
+    print("Zugänge: " + ", ".join(n for n, _ in liste), flush=True)
+    uvicorn.run(mit_token(app, liste), host="0.0.0.0", port=PORT, log_level="warning", proxy_headers=True, forwarded_allow_ips="*")
 
 
 if __name__ == "__main__":
