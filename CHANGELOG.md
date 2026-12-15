@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.2.0
+
+- Mehrere Zugänge mit eigenem Token: `MCP_TOKEN_<NAME>` legt einen weiteren mit denselben Rechten an, `MCP_NAME` benennt
+  den ersten. Ohne neue Variablen ändert sich nichts.
+- Das Protokoll nennt bei jedem Werkzeugaufruf den Zugang und das Werkzeug, nie Fahrzeugdaten.
+- Ein Token mit Sonderzeichen ergibt 401 statt eines Serverfehlers.
+
 ## 0.1.0
 
 - Erste Fassung: Lesezugriff auf ein Tesla-Fahrzeug über die Fleet API mit den Werkzeugen `tesla_status`,

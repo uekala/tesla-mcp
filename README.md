@@ -17,7 +17,7 @@ Angaben in km, °C und bar. Der Server steuert nichts: kein Schloss, keine Klima
 
 | Schicht | Wirkung |
 |---|---|
-| Bearer-Token | ohne `Authorization: Bearer <MCP_TOKEN>` antwortet der Server mit 401 (offen ist nur `/gesund`) |
+| Bearer-Token | ohne `Authorization: Bearer <Token>` antwortet der Server mit 401 (offen ist nur `/gesund`) |
 | Feste Aufrufliste | der Server sendet an Tesla nur vier Abfragen (`GET`): Fahrzeugliste, Fahrzeug, `vehicle_data`, `nearby_charging_sites`. Alles andere wird vor dem Senden abgelehnt; Befehle (`/command/…`) sind nicht eingebaut |
 | Lese-Rechte | bei der Anmeldung wird nur um `vehicle_device_data` und `vehicle_location` gebeten |
 | Rechteprüfung | hat der Zugang trotzdem Befehlsrechte (`vehicle_cmds`, `vehicle_charging_cmds`, `energy_cmds`), verweigert der Server die Arbeit |
@@ -126,6 +126,8 @@ Ohne anderen Dienst auf Port 443 genügt `tailscale funnel --bg 8766`; dann entf
 | Variable | Bedeutung | Standard |
 |---|---|---|
 | `MCP_TOKEN` | Bearer-Token, mindestens 32 Zeichen | – (Pflicht) |
+| `MCP_NAME` | Name dieses Zugangs im Protokoll | `haupt` |
+| `MCP_TOKEN_<NAME>` | weiterer Zugang mit denselben Rechten, eigenes Token ab 32 Zeichen; löschen sperrt nur diesen | – |
 | `TESLA_CLIENT_ID` | Client ID der App bei Tesla | – (Pflicht) |
 | `TESLA_CLIENT_SECRET` | Client Secret, nur für `anmelden` nötig | – |
 | `TESLA_REDIRECT_URI` | Weiterleitung nach der Anmeldung, muss in der App eingetragen sein | `http://localhost:8766/callback` |
