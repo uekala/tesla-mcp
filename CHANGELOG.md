@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.2.1
+
+- Neues Basis-Image mit Python 3.14.11 und aktuellen Debian-Paketen: schließt bekannte Lücken in OpenSSL, glibc und
+  weiteren Systembibliotheken. An den Funktionen ändert sich nichts.
+
 ## 0.2.0
 
 - Mehrere Zugänge mit eigenem Token: `MCP_TOKEN_<NAME>` legt einen weiteren mit denselben Rechten an, `MCP_NAME` benennt
